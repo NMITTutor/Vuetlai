@@ -214,4 +214,4 @@ def create_app() -> FastAPI:
 
 if __name__ == "__main__":
     print("[-] Vueltai Server v11.1 ONLINE")
-    uvicorn.run(create_app(), host="0.0.0.0", port=8000)
+    uvicorn.run(create_app(), host="0.0.0.0", port=8000) 
