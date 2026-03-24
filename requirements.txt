@@ -1,0 +1,26 @@
+# Flip to Field v14.0 Dependencies
+
+# 1. User Interface
+gradio>=4.0.0
+# Used for the Dual-Mode (Teacher/Learner) web interface.
+
+# 2. Cloud Infrastructure (AWS)
+boto3>=1.34.0
+botocore>=1.34.0
+# Used for:
+# - AWS Bedrock (Nova 2 Lite) interaction (Choreographer/Flip).
+# - AWS S3 (AssetStore) for large file hosting.
+# - AWS STS (Security Token Service) for account ID detection.
+
+# 3. Image Processing & Persistence
+Pillow>=10.0.0
+# Used by the Archivist to read/write PNG metadata (PNG-DB) 
+# and for base64 image manipulation.
+
+# Core Server & Interface
+fastapi
+uvicorn
+
+# Document Parsing Utilities
+pypdf
+python-docx

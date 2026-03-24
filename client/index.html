@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Vueltai Curriculum Map</title>
+    <link rel="stylesheet" href="https://pyscript.net/releases/2023.11.1/core.css" />
+    <script type="module" src="https://pyscript.net/releases/2023.11.1/core.js"></script>
+    <style>
+        :root { --bg: #0f172a; --panel: #1e293b; --border: #334155; --primary: #4f46e5; --text: #e2e8f0; --accent: #10b981; }
+        body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', sans-serif; margin: 0; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+        
+        .navbar { background: var(--panel); padding: 0 20px; border-bottom: 1px solid var(--border); height: 50px; display: flex; align-items: center; justify-content: space-between; }
+        .brand { font-weight: 800; color: #818cf8; letter-spacing: 1px; }
+        
+        .btn-grp { display: flex; gap: 10px; }
+        button { padding: 6px 12px; background: var(--panel); color: #94a3b8; border: 1px solid var(--border); border-radius: 4px; cursor: pointer; font-size: 0.85rem; font-weight: 600; }
+        button:hover { background: #334155; color: white; }
+        button.active { background: var(--primary); color: white; border-color: var(--primary); }
+        button.action { background: var(--accent); color: white; border: none; }
+
+        /* VIEWS */
+        .view { display: none; height: 100%; }
+        
+        /* OUTCOME BROWSER (New) */
+        .outcome-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 15px; padding: 20px; overflow-y: auto; }
+        .outcome-card { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 15px; cursor: pointer; transition: 0.2s; }
+        .outcome-card:hover { transform: translateY(-2px); border-color: var(--primary); }
+        .oc-title { font-weight: bold; color: white; margin-bottom: 5px; text-transform: capitalize; }
+        .oc-proj { font-size: 0.8rem; color: #64748b; display: flex; justify-content: space-between; }
+        .tag { background: #334155; padding: 2px 6px; border-radius: 4px; font-size: 0.7rem; }
+
+        /* TEACHER */
+        .teacher-layout { display: grid; grid-template-columns: 300px 1fr; height: 100%; }
+        .sidebar { background: #182235; border-right: 1px solid var(--border); padding: 20px; display: flex; flex-direction: column; gap: 15px; }
+        .main { padding: 20px; overflow-y: auto; }
+        
+        input, textarea { width: 100%; background: #020617; border: 1px solid var(--border); color: white; padding: 10px; border-radius: 6px; font-family: inherit; margin-bottom: 10px; }
+        
+        /* LEARNER */
+        .learner-layout { display: flex; height: 100%; }
+        .chat-box { width: 400px; background: var(--panel); display: flex; flex-direction: column; border-right: 1px solid var(--border); }
+        .stage { flex-grow: 1; background: #020617; display: flex; align-items: center; justify-content: center; }
+        .msgs { flex-grow: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 10px; }
+        .msg { padding: 12px; border-radius: 8px; max-width: 85%; font-size: 0.9rem; line-height: 1.4; }
+        .msg.bot { background: #334155; align-self: flex-start; }
+        .msg.user { background: var(--primary); align-self: flex-end; color: white; }
+
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="brand">VUELTAI MAP</div>
+        <div class="btn-grp">
+            <button onclick="setView('map')" id="btn_map">Curriculum Map</button>
+            <button onclick="setView('teacher')" id="btn_teacher">Studio</button>
+            <button onclick="setView('learner')" id="btn_learner">Simulator</button>
+        </div>
+    </nav>
+
+    <div id="view_map" class="view" style="display:block;">
+        <div style="padding:20px 20px 0 20px; display:flex; justify-content:space-between; align-items:center;">
+            <h2 style="margin:0; font-size:1.2rem; color:#94a3b8;">Global Learning Outcomes</h2>
+            <button class="action" py-click="fetch_outcomes">Refresh Index</button>
+        </div>
+        <div id="outcome_container" class="outcome-grid">
+            <div style="color:#64748b;">Loading Map...</div>
+        </div>
+    </div>
+
+    <div id="view_teacher" class="view">
+        <div class="teacher-layout">
+            <div class="sidebar">
+                <div style="color:#94a3b8; font-weight:bold; font-size:0.8rem;">METADATA</div>
+                <input id="t_title" placeholder="Project Title">
+                <input id="t_curator" placeholder="Curator">
+                <textarea id="t_desc" rows="4" placeholder="Description"></textarea>
+                <button class="action" py-click="save_project">Save Project</button>
+                <div id="save_msg" style="font-size:0.8rem; color:#4ade80;"></div>
+                
+                <hr style="border:0; border-top:1px solid #334155; width:100%;">
+                
+                <div style="color:#94a3b8; font-weight:bold; font-size:0.8rem;">INGESTION</div>
+                <input type="file" id="file_in" multiple>
+                <button onclick="uploadFiles()">Upload & Ingest</button>
+                <div id="up_msg" style="font-size:0.8rem; color:#94a3b8;"></div>
+            </div>
+            <div class="main">
+                <h3 style="margin-top:0;">Asset Library</h3>
+                <button py-click="fetch_lib">Refresh Library</button>
+                <div id="lib_list" style="margin-top:15px;"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="view_learner" class="view">
+        <div class="learner-layout">
+            <div class="chat-box">
+                <div id="chat_hist" class="msgs">
+                    <div class="msg bot">System Ready. Load a project to begin.</div>
+                </div>
+                <div style="padding:20px; border-top:1px solid #334155;">
+                    <input id="chat_in" placeholder="Ask a question..." onkeydown="if(event.key==='Enter') document.getElementById('btn_send').click()">
+                    <button id="btn_send" class="action" style="width:100%" py-click="send_chat">Send</button>
+                </div>
+            </div>
+            <div id="stage" class="stage">
+                <div style="color:#64748b;">Visual Context</div>
+            </div>
+        </div>
+    </div>
+
+    <py-config>
+        packages = ["pyodide-http"]
+    </py-config>
+
+    <script type="py">
+        import json
+        import pyodide_http
+        from pyodide.http import pyfetch
+        from js import document, console
+
+        pyodide_http.patch_all()
+
+        # --- CURRICULUM MAP ---
+        async def fetch_outcomes(*args):
+            try:
+                res = await pyfetch("/call/get_global_outcomes", method="POST", headers={"Content-Type":"application/json"}, body=json.dumps({"data":[]}))
+                data = await res.json()
+                outcomes = data.get("data", [])[0]
+                
+                cont = document.getElementById("outcome_container")
+                cont.innerHTML = ""
+                
+                if not outcomes:
+                    cont.innerHTML = "No outcomes found. Ingest some files first."
+                    return
+
+                for o in outcomes:
+                    div = document.createElement("div")
+                    div.className = "outcome-card"
+                    
+                    html = f"""
+                        <div class="oc-title">{o['outcome']}</div>
+                        <div class="oc-proj">
+                            <span>{o['project_title']}</span>
+                            <span class="tag">{o['asset_count']} Assets</span>
+                        </div>
+                    """
+                    div.innerHTML = html
+                    
+                    # Click to Load Project
+                    def mk_load(fname):
+                        async def ld(e):
+                            await load_proj(fname)
+                            # Switch to learner view automatically
+                            from js import setView
+                            setView('learner')
+                        return ld
+                    
+                    div.onclick = mk_load(o['project_file'])
+                    cont.appendChild(div)
+            except Exception as e:
+                console.log(str(e))
+
+        # --- PROJECT MGMT ---
+        async def save_project(*args):
+            t = document.getElementById("t_title").value
+            c = document.getElementById("t_curator").value
+            d = document.getElementById("t_desc").value
+            try:
+                body = json.dumps({"data": [{"title":t,"curator":c,"description":d}, None]})
+                await pyfetch("/call/update_project_meta", method="POST", headers={"Content-Type":"application/json"}, body=body)
+                document.getElementById("save_msg").innerText = "Saved."
+                await fetch_outcomes() # Update map
+            except: pass
+
+        async def load_proj(fn):
+            try:
+                body = json.dumps({"data": [{"filename": fn}]})
+                res = await pyfetch("/call/load_project", method="POST", headers={"Content-Type":"application/json"}, body=body)
+                data = await res.json()
+                meta = data['data'][1]['meta']
+                
+                document.getElementById("t_title").value = meta.get('title','')
+                document.getElementById("t_curator").value = meta.get('curator','')
+                document.getElementById("t_desc").value = meta.get('description','')
+                
+                # Notify Learner
+                chat = document.getElementById("chat_hist")
+                chat.innerHTML += f"<div class='msg bot'>Loaded Project: {meta.get('title')}</div>"
+            except: pass
+
+        # --- CHAT ---
+        async def send_chat(*args):
+            inp = document.getElementById("chat_in")
+            txt = inp.value
+            if not txt: return
+            
+            chat = document.getElementById("chat_hist")
+            chat.innerHTML += f"<div class='msg user'>{txt}</div>"
+            inp.value = ""
+            
+            try:
+                body = json.dumps({"data": [{"text":txt}, None, []]})
+                res = await pyfetch("/call/chat_json", method="POST", headers={"Content-Type":"application/json"}, body=body)
+                data = await res.json()
+                reply_data = data['data'][2]
+                
+                chat.innerHTML += f"<div class='msg bot'>{reply_data['reply']}</div>"
+                chat.scrollTop = chat.scrollHeight
+                if reply_data['visual']:
+                    document.getElementById("stage").innerHTML = reply_data['visual']
+            except: pass
+
+        # Auto-load map on start
+        await fetch_outcomes()
+
+    </script>
+
+    <script>
+        function setView(id) {
+            document.querySelectorAll('.view').forEach(v => v.style.display = 'none');
+            document.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+            
+            document.getElementById('view_' + id).style.display = 'block';
+            document.getElementById('btn_' + id).classList.add('active');
+        }
+
+        async function uploadFiles() {
+            const fin = document.getElementById('file_in');
+            if(!fin.files.length) return;
+            
+            const fd = new FormData();
+            for(let i=0; i<fin.files.length; i++) fd.append('files', fin.files[i]);
+            
+            document.getElementById('up_msg').innerText = "Uploading & Ingesting...";
+            await fetch('/upload_api', {method:'POST', body:fd});
+            
+            // Trigger Ingest via API is implied in new run_vueltai flow
+            // But for now we just rely on the manual trigger or the test script flow.
+            // In v9.1, we'd add the trigger call here:
+            await fetch('/call/trigger_ingest', {
+                method:'POST', 
+                headers:{'Content-Type':'application/json'}, 
+                body: JSON.stringify({"data":[None]})
+            });
+            
+            document.getElementById('up_msg').innerText = "Done.";
+            // Trigger PyScript refresh
+            // (Requires exposing py function or just clicking a hidden button)
+        }
+    </script>
+</body>
+</html>
