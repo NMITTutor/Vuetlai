@@ -2,110 +2,173 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Vueltai Curriculum Map</title>
+    <title>Vueltai | AI-Curated Learning</title>
     <link rel="stylesheet" href="https://pyscript.net/releases/2023.11.1/core.css" />
     <script type="module" src="https://pyscript.net/releases/2023.11.1/core.js"></script>
+
     <style>
-        :root { --bg: #0f172a; --panel: #1e293b; --border: #334155; --primary: #4f46e5; --text: #e2e8f0; --accent: #10b981; }
+        :root {
+            --bg: #0f172a;
+            --panel: #1e293b;
+            --border: #334155;
+            --primary: #4f46e5;
+            --text: #e2e8f0;
+            --accent: #10b981;
+        }
         body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', sans-serif; margin: 0; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
-        
-        .navbar { background: var(--panel); padding: 0 20px; border-bottom: 1px solid var(--border); height: 50px; display: flex; align-items: center; justify-content: space-between; }
-        .brand { font-weight: 800; color: #818cf8; letter-spacing: 1px; }
-        
+
+        /* NAVBAR */
+        .navbar { background: var(--panel); padding: 0 20px; border-bottom: 1px solid var(--border); height: 60px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
+        .brand { font-weight: 800; font-size: 1.2rem; color: #818cf8; letter-spacing: 1px; display: flex; align-items: center; gap: 10px; }
+        .role-badge { font-size: 0.7rem; background: #334155; padding: 2px 8px; border-radius: 12px; color: #94a3b8; font-weight: normal; }
+
         .btn-grp { display: flex; gap: 10px; }
-        button { padding: 6px 12px; background: var(--panel); color: #94a3b8; border: 1px solid var(--border); border-radius: 4px; cursor: pointer; font-size: 0.85rem; font-weight: 600; }
-        button:hover { background: #334155; color: white; }
-        button.active { background: var(--primary); color: white; border-color: var(--primary); }
-        button.action { background: var(--accent); color: white; border: none; }
+        button.nav-btn { padding: 8px 16px; background: transparent; color: #94a3b8; border: 1px solid transparent; border-radius: 6px; cursor: pointer; font-size: 0.9rem; font-weight: 600; transition: background 0.2s, color 0.2s; }
+        button.nav-btn:hover { color: white; background: #334155; }
+        button.nav-btn.active { background: var(--primary); color: white; }
 
         /* VIEWS */
-        .view { display: none; height: 100%; }
-        
-        /* OUTCOME BROWSER (New) */
-        .outcome-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 15px; padding: 20px; overflow-y: auto; }
-        .outcome-card { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 15px; cursor: pointer; transition: 0.2s; }
-        .outcome-card:hover { transform: translateY(-2px); border-color: var(--primary); }
-        .oc-title { font-weight: bold; color: white; margin-bottom: 5px; text-transform: capitalize; }
-        .oc-proj { font-size: 0.8rem; color: #64748b; display: flex; justify-content: space-between; }
-        .tag { background: #334155; padding: 2px 6px; border-radius: 4px; font-size: 0.7rem; }
+        .view { display: none; height: calc(100vh - 60px); overflow: hidden; }
+        .view.active { display: block; }
 
-        /* TEACHER */
-        .teacher-layout { display: grid; grid-template-columns: 300px 1fr; height: 100%; }
-        .sidebar { background: #182235; border-right: 1px solid var(--border); padding: 20px; display: flex; flex-direction: column; gap: 15px; }
-        .main { padding: 20px; overflow-y: auto; }
-        
-        input, textarea { width: 100%; background: #020617; border: 1px solid var(--border); color: white; padding: 10px; border-radius: 6px; font-family: inherit; margin-bottom: 10px; }
-        
-        /* LEARNER */
-        .learner-layout { display: flex; height: 100%; }
-        .chat-box { width: 400px; background: var(--panel); display: flex; flex-direction: column; border-right: 1px solid var(--border); }
-        .stage { flex-grow: 1; background: #020617; display: flex; align-items: center; justify-content: center; }
-        .msgs { flex-grow: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 10px; }
-        .msg { padding: 12px; border-radius: 8px; max-width: 85%; font-size: 0.9rem; line-height: 1.4; }
-        .msg.bot { background: #334155; align-self: flex-start; }
-        .msg.user { background: var(--primary); align-self: flex-end; color: white; }
+        /* VIEW 1: CURRICULUM MAP */
+        .map-container { padding: 30px; overflow-y: auto; height: 100%; box-sizing: border-box; }
+        .outcome-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+        .outcome-card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 20px; cursor: pointer; transition: transform 0.2s, border-color 0.2s; position: relative; overflow: hidden; }
+        .outcome-card:hover { transform: translateY(-4px); border-color: var(--primary); box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3); }
+        .outcome-card::before { content: ''; position: absolute; top: 0; left: 0; width: 4px; height: 100%; background: var(--accent); }
+
+        .oc-header { font-size: 0.8rem; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+        .oc-title { font-size: 1.1rem; font-weight: 700; color: white; line-height: 1.4; margin-bottom: 15px; }
+        .oc-meta { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #334155; padding-top: 12px; font-size: 0.85rem; color: #94a3b8; }
+
+        /* VIEW 2: CURATOR STUDIO */
+        .studio-layout { display: grid; grid-template-columns: 350px 1fr; height: 100%; }
+        .sidebar { background: #131c2e; border-right: 1px solid var(--border); padding: 25px; display: flex; flex-direction: column; gap: 20px; overflow-y: auto; }
+        .main-stage { padding: 30px; overflow-y: auto; background: #0b1120; }
+
+        .form-group { display: flex; flex-direction: column; gap: 8px; }
+        label { font-size: 0.8rem; font-weight: 700; color: #94a3b8; text-transform: uppercase; }
+        input, textarea { background: #1e293b; border: 1px solid var(--border); color: white; padding: 12px; border-radius: 6px; font-family: inherit; font-size: 0.9rem; transition: border-color 0.2s; }
+        input:focus, textarea:focus { border-color: var(--primary); outline: none; }
+
+        button.action-btn { background: var(--primary); color: white; border: none; padding: 12px; border-radius: 6px; font-weight: 600; cursor: pointer; transition: background 0.2s; }
+        button.action-btn:hover { background: #4338ca; }
+        button.secondary-btn { background: #334155; color: white; border: none; padding: 12px; border-radius: 6px; font-weight: 600; cursor: pointer; transition: background 0.2s; }
+        button.secondary-btn:hover { background: #475569; }
+
+        /* VIEW 3: CHOREOGRAPHER */
+        .learner-layout { display: grid; grid-template-columns: 400px 1fr; height: 100%; }
+        .chat-panel { background: var(--panel); border-right: 1px solid var(--border); display: flex; flex-direction: column; }
+        .visual-stage { background: #000; display: flex; align-items: center; justify-content: center; position: relative; }
+
+        .chat-history { flex-grow: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 15px; }
+        .msg { padding: 12px 16px; border-radius: 12px; font-size: 0.95rem; line-height: 1.5; max-width: 85%; }
+        .msg.bot { background: #334155; color: #e2e8f0; align-self: flex-start; border-bottom-left-radius: 2px; }
+        .msg.user { background: var(--primary); color: white; align-self: flex-end; border-bottom-right-radius: 2px; }
+
+        .chat-input-area { padding: 20px; border-top: 1px solid var(--border); background: #182235; display: flex; gap: 10px; flex-shrink: 0; }
+        .chat-input-area input { flex-grow: 1; margin: 0; }
+
+        /* UTILS */
+        .spinner { border: 3px solid rgba(255,255,255,0.1); border-radius: 50%; border-top: 3px solid var(--primary); width: 20px; height: 20px; animation: spin 1s linear infinite; display: none; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
 
     </style>
 </head>
 <body>
 
     <nav class="navbar">
-        <div class="brand">VUELTAI MAP</div>
+        <div class="brand">
+            <span>VUELTAI</span>
+            <span class="role-badge">v12.0</span>
+        </div>
+        <div id="active_project_badge" style="font-size:0.8rem; color:#94a3b8; background:#1e293b; padding:4px 14px; border-radius:12px; border:1px solid #334155; display:none;">
+            Active: <span id="active_project_name" style="color:#e2e8f0; font-weight:600;"></span>
+        </div>
         <div class="btn-grp">
-            <button onclick="setView('map')" id="btn_map">Curriculum Map</button>
-            <button onclick="setView('teacher')" id="btn_teacher">Studio</button>
-            <button onclick="setView('learner')" id="btn_learner">Simulator</button>
+            <button class="nav-btn active" onclick="switchView('map')" id="btn_map">Map</button>
+            <button class="nav-btn" onclick="switchView('curator')" id="btn_curator">Curator</button>
+            <button class="nav-btn" onclick="switchView('choreographer')" id="btn_choreographer">Choreographer</button>
         </div>
     </nav>
 
-    <div id="view_map" class="view" style="display:block;">
-        <div style="padding:20px 20px 0 20px; display:flex; justify-content:space-between; align-items:center;">
-            <h2 style="margin:0; font-size:1.2rem; color:#94a3b8;">Global Learning Outcomes</h2>
-            <button class="action" py-click="fetch_outcomes">Refresh Index</button>
-        </div>
-        <div id="outcome_container" class="outcome-grid">
-            <div style="color:#64748b;">Loading Map...</div>
+    <!-- VIEW 1: CURRICULUM MAP -->
+    <div id="view_map" class="view active">
+        <div class="map-container">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:30px;">
+                <h2 style="margin:0; font-weight:300; font-size:1.8rem;">Global Learning Outcomes</h2>
+                <button id="btn_refresh_map" class="secondary-btn" py-click="fetch_global_map" style="font-size:0.8rem; padding:8px 16px;">Refresh Index</button>
+            </div>
+            <div id="outcome_grid" class="outcome-grid">
+                <div style="color:#64748b; font-style:italic;">Connecting to Archivist...</div>
+            </div>
         </div>
     </div>
 
-    <div id="view_teacher" class="view">
-        <div class="teacher-layout">
+    <!-- VIEW 2: CURATOR STUDIO -->
+    <div id="view_curator" class="view">
+        <div class="studio-layout">
             <div class="sidebar">
-                <div style="color:#94a3b8; font-weight:bold; font-size:0.8rem;">METADATA</div>
-                <input id="t_title" placeholder="Project Title">
-                <input id="t_curator" placeholder="Curator">
-                <textarea id="t_desc" rows="4" placeholder="Description"></textarea>
-                <button class="action" py-click="save_project">Save Project</button>
-                <div id="save_msg" style="font-size:0.8rem; color:#4ade80;"></div>
-                
-                <hr style="border:0; border-top:1px solid #334155; width:100%;">
-                
-                <div style="color:#94a3b8; font-weight:bold; font-size:0.8rem;">INGESTION</div>
-                <input type="file" id="file_in" multiple>
-                <button onclick="uploadFiles()">Upload & Ingest</button>
-                <div id="up_msg" style="font-size:0.8rem; color:#94a3b8;"></div>
+                <div style="margin-bottom:10px; font-size:1.1rem; font-weight:bold; color:white;">New Flip</div>
+
+                <div class="form-group">
+                    <label>Title</label>
+                    <input id="t_title" placeholder="e.g. Industrial Safety 101">
+                </div>
+                <div class="form-group">
+                    <label>Curator Name</label>
+                    <input id="t_curator" placeholder="e.g. AI Assistant">
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="t_desc" rows="3" placeholder="Learning objectives..."></textarea>
+                </div>
+
+                <button id="btn_save_flip" class="action-btn" py-click="save_flip">Save Flip</button>
+                <div id="save_status" style="font-size:0.8rem; color:#4ade80; height:20px;"></div>
+
+                <hr style="border:0; border-top:1px solid #334155; width:100%; margin:10px 0;">
+
+                <div class="form-group">
+                    <label>Ingest Artifacts</label>
+                    <input type="file" id="file_input" multiple style="padding:8px; font-size:0.8rem;">
+                    <div style="font-size:0.75rem; color:#64748b;">Supported: PNG, JPG, TXT</div>
+                </div>
+
+                <button id="btn_upload" class="secondary-btn" onclick="handleUpload()">Upload &amp; Curate</button>
+                <div id="upload_status" style="font-size:0.8rem; color:#94a3b8;"></div>
             </div>
-            <div class="main">
-                <h3 style="margin-top:0;">Asset Library</h3>
-                <button py-click="fetch_lib">Refresh Library</button>
-                <div id="lib_list" style="margin-top:15px;"></div>
+
+            <div class="main-stage">
+                <h3 style="margin-top:0; color:#94a3b8;">Artifact Library</h3>
+                <div id="lib_preview" style="color:#475569; font-style:italic;">
+                    No artifacts curated yet. Upload files to begin.
+                </div>
             </div>
         </div>
     </div>
 
-    <div id="view_learner" class="view">
+    <!-- VIEW 3: CHOREOGRAPHER -->
+    <div id="view_choreographer" class="view">
         <div class="learner-layout">
-            <div class="chat-box">
-                <div id="chat_hist" class="msgs">
-                    <div class="msg bot">System Ready. Load a project to begin.</div>
+            <div class="chat-panel">
+                <div class="chat-history" id="chat_box">
+                    <div class="msg bot">
+                        Hello. I am the Choreographer. Please select a Learning Outcome from the Map to begin.
+                    </div>
                 </div>
-                <div style="padding:20px; border-top:1px solid #334155;">
-                    <input id="chat_in" placeholder="Ask a question..." onkeydown="if(event.key==='Enter') document.getElementById('btn_send').click()">
-                    <button id="btn_send" class="action" style="width:100%" py-click="send_chat">Send</button>
+                <div class="chat-input-area">
+                    <input id="chat_input" placeholder="Ask a question..." onkeydown="if(event.key==='Enter') document.getElementById('send_btn').click()">
+                    <button id="send_btn" class="action-btn" style="padding:0 20px;" py-click="send_message">Send</button>
                 </div>
             </div>
-            <div id="stage" class="stage">
-                <div style="color:#64748b;">Visual Context</div>
+
+            <div class="visual-stage" id="stage_container">
+                <div style="color:#475569; text-align:center;">
+                    <div style="font-size:3rem; opacity:0.3;">🖼️</div>
+                    <div>Visual assets appear here during the lesson</div>
+                </div>
             </div>
         </div>
     </div>
@@ -118,138 +181,236 @@
         import json
         import pyodide_http
         from pyodide.http import pyfetch
-        from js import document, console
+        from js import document, console, window
 
         pyodide_http.patch_all()
 
-        # --- CURRICULUM MAP ---
-        async def fetch_outcomes(*args):
+        # ==========================================
+        # 1. CURRICULUM MAP LOGIC
+        # ==========================================
+        async def fetch_global_map(*args):
+            btn = document.getElementById("btn_refresh_map")
+            container = document.getElementById("outcome_grid")
+            btn.disabled = True
+            container.innerHTML = "<div style='color:#64748b; font-style:italic;'>Loading...</div>"
             try:
-                res = await pyfetch("/call/get_global_outcomes", method="POST", headers={"Content-Type":"application/json"}, body=json.dumps({"data":[]}))
-                data = await res.json()
+                response = await pyfetch(
+                    "/call/get_global_outcomes",
+                    method="POST",
+                    headers={"Content-Type":"application/json"},
+                    body=json.dumps({"data":[]})
+                )
+                data = await response.json()
                 outcomes = data.get("data", [])[0]
-                
-                cont = document.getElementById("outcome_container")
-                cont.innerHTML = ""
-                
+
+                container.innerHTML = ""
+
                 if not outcomes:
-                    cont.innerHTML = "No outcomes found. Ingest some files first."
+                    container.innerHTML = "<div style='color:#64748b;'>No learning outcomes found. Please curate some artifacts first.</div>"
                     return
 
-                for o in outcomes:
-                    div = document.createElement("div")
-                    div.className = "outcome-card"
-                    
+                for item in outcomes:
+                    card = document.createElement("div")
+                    card.className = "outcome-card"
                     html = f"""
-                        <div class="oc-title">{o['outcome']}</div>
-                        <div class="oc-proj">
-                            <span>{o['project_title']}</span>
-                            <span class="tag">{o['asset_count']} Assets</span>
+                        <div class="oc-header">Outcome</div>
+                        <div class="oc-title">{item['outcome']}</div>
+                        <div class="oc-meta">
+                            <span>{item['project_title']}</span>
+                            <span>{item['asset_count']} Artifacts</span>
                         </div>
                     """
-                    div.innerHTML = html
-                    
-                    # Click to Load Project
-                    def mk_load(fname):
-                        async def ld(e):
-                            await load_proj(fname)
-                            # Switch to learner view automatically
-                            from js import setView
-                            setView('learner')
-                        return ld
-                    
-                    div.onclick = mk_load(o['project_file'])
-                    cont.appendChild(div)
+                    card.innerHTML = html
+
+                    def create_handler(filename, title):
+                        async def handler(e):
+                            await load_flip(filename, title)
+                            window.switchView('choreographer')
+                        return handler
+
+                    card.onclick = create_handler(item['project_file'], item['project_title'])
+                    container.appendChild(card)
+
             except Exception as e:
-                console.log(str(e))
+                container.innerHTML = f"<div style='color:#ef4444;'>Error loading map: {str(e)}</div>"
+            finally:
+                btn.disabled = False
 
-        # --- PROJECT MGMT ---
-        async def save_project(*args):
-            t = document.getElementById("t_title").value
-            c = document.getElementById("t_curator").value
-            d = document.getElementById("t_desc").value
-            try:
-                body = json.dumps({"data": [{"title":t,"curator":c,"description":d}, None]})
-                await pyfetch("/call/update_project_meta", method="POST", headers={"Content-Type":"application/json"}, body=body)
-                document.getElementById("save_msg").innerText = "Saved."
-                await fetch_outcomes() # Update map
-            except: pass
+        # ==========================================
+        # 2. CURATOR LOGIC
+        # ==========================================
+        async def save_flip(*args):
+            btn = document.getElementById("btn_save_flip")
+            status_el = document.getElementById("save_status")
+            title = document.getElementById("t_title").value
+            curator_val = document.getElementById("t_curator").value
+            desc = document.getElementById("t_desc").value
 
-        async def load_proj(fn):
+            if not title:
+                status_el.innerText = "Title is required."
+                status_el.style.color = "#ef4444"
+                return
+
+            btn.disabled = True
+            status_el.innerText = "Saving..."
+            status_el.style.color = "#94a3b8"
+            payload = {"data": [{"title": title, "curator": curator_val, "description": desc}]}
+
             try:
-                body = json.dumps({"data": [{"filename": fn}]})
-                res = await pyfetch("/call/load_project", method="POST", headers={"Content-Type":"application/json"}, body=body)
+                await pyfetch("/call/update_project_meta", method="POST",
+                              headers={"Content-Type":"application/json"},
+                              body=json.dumps(payload))
+                status_el.innerText = "Saved successfully."
+                status_el.style.color = "#4ade80"
+                await fetch_global_map()
+            except Exception as e:
+                status_el.innerText = f"Save failed: {str(e)}"
+                status_el.style.color = "#ef4444"
+            finally:
+                btn.disabled = False
+
+        # ==========================================
+        # 3. CHOREOGRAPHER LOGIC
+        # ==========================================
+        async def load_flip(filename, title="Project"):
+            """Loads a specific Flip into the server session context."""
+            chat = document.getElementById("chat_box")
+            try:
+                payload = {"data": [{"filename": filename}]}
+                res = await pyfetch("/call/load_project", method="POST",
+                                    headers={"Content-Type":"application/json"},
+                                    body=json.dumps(payload))
                 data = await res.json()
-                meta = data['data'][1]['meta']
-                
-                document.getElementById("t_title").value = meta.get('title','')
-                document.getElementById("t_curator").value = meta.get('curator','')
-                document.getElementById("t_desc").value = meta.get('description','')
-                
-                # Notify Learner
-                chat = document.getElementById("chat_hist")
-                chat.innerHTML += f"<div class='msg bot'>Loaded Project: {meta.get('title')}</div>"
-            except: pass
 
-        # --- CHAT ---
-        async def send_chat(*args):
-            inp = document.getElementById("chat_in")
-            txt = inp.value
-            if not txt: return
-            
-            chat = document.getElementById("chat_hist")
-            chat.innerHTML += f"<div class='msg user'>{txt}</div>"
+                result = data['data'][1]
+                if result.get('status') == 'error':
+                    chat.innerHTML += f"<div class='msg bot' style='color:#ef4444;'>Failed to load project.</div>"
+                    chat.scrollTop = chat.scrollHeight
+                    return
+
+                meta = result.get('meta', {})
+                display_title = meta.get('title', title)
+
+                # Update the persistent active-project badge in the navbar
+                badge = document.getElementById("active_project_badge")
+                badge.style.display = "block"
+                document.getElementById("active_project_name").innerText = display_title
+
+                chat.innerHTML = ""
+                chat.innerHTML += f"<div class='msg bot'>Loaded: <b>{display_title}</b>. I'm ready to teach.</div>"
+                chat.scrollTop = chat.scrollHeight
+
+            except Exception as e:
+                chat.innerHTML += f"<div class='msg bot' style='color:#ef4444;'>Load Error: {str(e)}</div>"
+                chat.scrollTop = chat.scrollHeight
+
+        async def send_message(*args):
+            inp = document.getElementById("chat_input")
+            send_btn = document.getElementById("send_btn")
+            text = inp.value.strip()
+            if not text: return
+
+            chat = document.getElementById("chat_box")
+            chat.innerHTML += f"<div class='msg user'>{text}</div>"
             inp.value = ""
-            
+            chat.scrollTop = chat.scrollHeight
+
+            send_btn.disabled = True
+            send_btn.innerText = "…"
+
             try:
-                body = json.dumps({"data": [{"text":txt}, None, []]})
-                res = await pyfetch("/call/chat_json", method="POST", headers={"Content-Type":"application/json"}, body=body)
+                payload = {"data": [{"text": text}, None, []]}
+                res = await pyfetch("/call/chat_json", method="POST",
+                                    headers={"Content-Type":"application/json"},
+                                    body=json.dumps(payload))
+
                 data = await res.json()
                 reply_data = data['data'][2]
-                
-                chat.innerHTML += f"<div class='msg bot'>{reply_data['reply']}</div>"
-                chat.scrollTop = chat.scrollHeight
-                if reply_data['visual']:
-                    document.getElementById("stage").innerHTML = reply_data['visual']
-            except: pass
+                reply_text = reply_data['reply']
+                visual_src = reply_data['visual']
 
-        # Auto-load map on start
-        await fetch_outcomes()
+                chat.innerHTML += f"<div class='msg bot'>{reply_text}</div>"
+                chat.scrollTop = chat.scrollHeight
+
+                stage = document.getElementById("stage_container")
+                if visual_src:
+                    stage.innerHTML = visual_src
+                    img = stage.querySelector('img')
+                    if img:
+                        img.style.maxWidth = "100%"
+                        img.style.maxHeight = "100%"
+                        img.style.objectFit = "contain"
+
+            except Exception as e:
+                chat.innerHTML += f"<div class='msg bot' style='color:#ef4444;'>Connection Error: {str(e)}</div>"
+                chat.scrollTop = chat.scrollHeight
+            finally:
+                send_btn.disabled = False
+                send_btn.innerText = "Send"
+
+        # Initialise on load
+        import asyncio
+        asyncio.ensure_future(fetch_global_map())
 
     </script>
 
     <script>
-        function setView(id) {
-            document.querySelectorAll('.view').forEach(v => v.style.display = 'none');
-            document.querySelectorAll('button').forEach(b => b.classList.remove('active'));
-            
-            document.getElementById('view_' + id).style.display = 'block';
-            document.getElementById('btn_' + id).classList.add('active');
+        function switchView(viewId) {
+            document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+            document.getElementById('view_' + viewId).classList.add('active');
+            document.getElementById('btn_' + viewId).classList.add('active');
         }
 
-        async function uploadFiles() {
-            const fin = document.getElementById('file_in');
-            if(!fin.files.length) return;
-            
+        async function handleUpload() {
+            const input = document.getElementById('file_input');
+            const status = document.getElementById('upload_status');
+            const btn = document.getElementById('btn_upload');
+
+            if (input.files.length === 0) {
+                status.style.color = '#f59e0b';
+                status.innerText = "Please select files first.";
+                return;
+            }
+
+            btn.disabled = true;
+            status.style.color = '#94a3b8';
+            status.innerText = "Uploading files…";
+
             const fd = new FormData();
-            for(let i=0; i<fin.files.length; i++) fd.append('files', fin.files[i]);
-            
-            document.getElementById('up_msg').innerText = "Uploading & Ingesting...";
-            await fetch('/upload_api', {method:'POST', body:fd});
-            
-            // Trigger Ingest via API is implied in new run_vueltai flow
-            // But for now we just rely on the manual trigger or the test script flow.
-            // In v9.1, we'd add the trigger call here:
-            await fetch('/call/trigger_ingest', {
-                method:'POST', 
-                headers:{'Content-Type':'application/json'}, 
-                body: JSON.stringify({"data":[None]})
-            });
-            
-            document.getElementById('up_msg').innerText = "Done.";
-            // Trigger PyScript refresh
-            // (Requires exposing py function or just clicking a hidden button)
+            for (let i = 0; i < input.files.length; i++) {
+                fd.append('files', input.files[i]);
+            }
+
+            try {
+                const upRes = await fetch('/upload_api', { method: 'POST', body: fd });
+                if (!upRes.ok) throw new Error(`Upload failed (HTTP ${upRes.status})`);
+
+                status.innerText = "Analysing with AI…";
+
+                const ingestRes = await fetch('/call/trigger_ingest', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ "data": [null] })
+                });
+                const ingestData = await ingestRes.json();
+                const count = ingestData?.data?.[1]?.count ?? '?';
+
+                status.style.color = '#4ade80';
+                status.innerText = `Done — ${count} file(s) curated. Refresh the map to see them.`;
+                input.value = '';
+
+            } catch (e) {
+                status.style.color = '#ef4444';
+                status.innerText = "Error: " + e.message;
+            } finally {
+                btn.disabled = false;
+            }
         }
+
+        // Expose to window for PyScript and onclick handlers
+        window.handleUpload = handleUpload;
+        window.switchView = switchView;
     </script>
 </body>
 </html>

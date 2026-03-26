@@ -58,8 +58,7 @@ class Flip:
             self.library = {k: Asset(v) for k,v in state_dict.get('library', {}).items()}
             self.history = state_dict.get('history', [])
             self.pointer = state_dict.get('pointer', 0)
-            
-            # --- NEW METADATA FIELDS ---
+            self.pedagogical_index = state_dict.get('pedagogical_index', {})
             self.meta = state_dict.get('meta', {
                 "title": "Untitled Project",
                 "curator": "Unknown",
@@ -71,12 +70,21 @@ class Flip:
             self.library = {}
             self.history = []
             self.pointer = 0
-            # Defaults
+            self.pedagogical_index = {}
             self.meta = {
                 "title": "New Project",
                 "curator": "Vueltai User",
                 "description": "A new intelligent learning module."
             }
+
+    @property
+    def artifacts(self):
+        """Alias for library — run_vueltai.py uses flip.artifacts."""
+        return self.library
+
+    @artifacts.setter
+    def artifacts(self, value):
+        self.library = value
 
     def serialize(self) -> Dict:
         return {
@@ -85,7 +93,8 @@ class Flip:
             "library": {k: v.to_dict() for k,v in self.library.items()},
             "history": self.history,
             "pointer": self.pointer,
-            "meta": self.meta  # Save metadata
+            "pedagogical_index": self.pedagogical_index,
+            "meta": self.meta,
         }
     
     def set_mode(self, m: str): 
